@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Données dérivées et artefacts : régénérés par le pipeline
+data/bronze/*
+data/silver/*
+data/gold/*
+!data/*/.gitkeep
+reports/*
+!reports/.gitkeep
