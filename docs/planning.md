@@ -12,6 +12,15 @@ Budget annoncé : **35 h**. Hypothèse : 4 jours de formation × 7 h = 28 h, plu
 | **Autonomie** (7 h, entre le 26/11 et le 16/12) | 4 · Cohérence et soutenance | Résumé exécutif, conclusion, annexes, relecture du notebook exécuté de bout en bout, support de 30 min, slides de backup, répétition, simulation de jury | 1, 14, 15 | Toutes | Livrables finaux, support, oral répété |
 | **Jeu 17/12** | — | **Soutenance orale** (30 min de présentation + 30 min d'échanges) | — | — | — |
 
+## Avancement au 18/11
+
+| Sprint | Fait | Reste |
+|---|---|---|
+| 1a | Cadrage C1 ; RGPD, AI Act (C2) ; architecture du projet et squelette du notebook ; analyse brute (`notebooks/00_analyse_brute.ipynb`) ; décisions sur le grain, les doublons et le découpage | **Rédiger les sections 2 à 4** du notebook certifiant |
+| 1b | Une partie de l'exploration est déjà faite par l'analyse brute (formats, manquants, doublons, temporalité, référentiel) | Pipeline bronze/silver/gold, nettoyage, anti-fuite, features, EDA de la section 6 |
+
+Le travail du 18/11 s'est fait hors des jours planifiés. Est-il pris sur les 7 h d'autonomie ?
+
 ## Points ouverts
 
 - **Date limite de remise** du notebook, du support et du modèle : non précisée dans l'énoncé. À demander aux formateurs.

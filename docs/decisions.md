@@ -100,6 +100,20 @@
   - Données externes : non traité.
 - **Part de l'IA** : niveau 0 et 1 (questions, puis renvoi aux sections de l'énoncé). Réponses de l'utilisateur.
 
+## 2026-11-18 — Nature du dataset et découpage
+
+- **Constat de l'utilisateur** : une ligne par fournisseur, hors doublons. Le dataset est une photo du panel, pas un historique de revues.
+- **Nuance issue de l'analyse brute (section 7)** : la date de référencement plus l'ancienneté ne donne pas une date d'observation unique. Les points remplissent un triangle borné au 30/06/2025. La date d'observation de chaque ligne reste donc incertaine.
+- **Correction apportée par l'agent** : une photo unique n'élimine pas le risque de fuite. La fuite tient aux colonnes connues a posteriori (énoncé §2 et §3.2), pas au nombre de photos.
+- **Limite** : pas de validation possible sur une période ultérieure. À reporter dans le suivi (C9).
+- **Choix** : découper le dataset gold en 3 lots (entraînement, validation, test), **stratifiés** sur la cible.
+- **Points ouverts** :
+  - proportions des lots, à chiffrer au sprint 2, en vérifiant le nombre de positifs par lot ;
+  - doublons : **supprimés au passage en silver**, donc avant le découpage. Constat de l'analyse brute (sections 4 et 10) : 35 `fournisseur_id` répétés, 35 lignes en trop, toutes des copies strictement identiques. Règle retenue : supprimer les lignes identiques, et montrer le comptage avant et après dans le notebook (§3.2) ;
+  - transformations (imputation, encodage) ajustées sur l'entraînement seulement ;
+  - articulation avec la validation croisée demandée en C5.
+- **Part de l'IA** : explication du rôle du modèle et correction sur la fuite (niveau 3, explicatif) ; choix du découpage par l'utilisateur.
+
 ## AI Act : qualification (en cours)
 
 - **Contexte** : analyse AI Act (C2), selon la méthode de la fiche indusense 09.
