@@ -12,3 +12,10 @@ data/gold/*
 !data/*/.gitkeep
 reports/*
 !reports/.gitkeep
+
+# Suivi MLflow local : régénéré par le notebook
+mlflow.db
+mlruns/
+
+# Archive de remise : régénérée à partir des fichiers suivis
+livrables/*.zip

@@ -1,0 +1,37 @@
+{
+  "seuils": {
+    "alerte": 0.31,
+    "vigilance": 0.08
+  },
+  "version": "1.0.0",
+  "features": [
+    "sante_financiere_note",
+    "chiffre_affaires_keur",
+    "dependance_ca_pct",
+    "anciennete_relation_ans",
+    "retards_livraison_passes_pct",
+    "taux_defaut_qualite_pct",
+    "nb_litiges_12m",
+    "note_audit_fournisseur",
+    "capacite_production",
+    "nb_commandes_12m",
+    "volume_annuel_keur",
+    "delai_paiement_convenu_jours",
+    "ratio_volume_ca",
+    "fragilite_x_dependance",
+    "ecart_defaut_ref",
+    "criticite_niveau",
+    "certif_manquante",
+    "certifie_iso",
+    "categorie_achat",
+    "pays_siege"
+  ],
+  "metriques_test": {
+    "roc_auc": 0.8440131578947369,
+    "pr_auc": 0.6977678902545336,
+    "rappel": 0.6916666666666667,
+    "precision": 0.5684931506849316
+  },
+  "mlflow_run_id": "75d9af25cb5142a7b238240ab72d2fe2",
+  "entraine_le": "2026-12-07T08:41:05+00:00"
+}

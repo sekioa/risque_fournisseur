@@ -42,3 +42,12 @@ PYTHONUTF8=1 uv run jupyter execute notebooks/risque_fournisseur.ipynb --inplace
 ```powershell
 $env:PYTHONUTF8=1; uv run jupyter execute notebooks/risque_fournisseur.ipynb --inplace
 ```
+
+## Livrables (remise)
+
+- `notebooks/risque_fournisseur.ipynb` : notebook certifiant exécuté (sections 0 à 15).
+- `livrables/support_soutenance_risque_fournisseur.pptx` : support de soutenance ; chaque chiffre renvoie à une cellule `In [n]` du notebook.
+- `models/` : modèle sérialisé avec ses seuils (`modele_risque_fournisseur.joblib`), métadonnées et model card.
+- `datas/` : jeux de données utilisés.
+
+Suivi des expériences : `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`.

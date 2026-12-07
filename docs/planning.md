@@ -23,6 +23,6 @@ Le travail du 18/11 s'est fait hors des jours planifiés. Est-il pris sur les 7 
 
 ## Points ouverts
 
-- **Date limite de remise** du notebook, du support et du modèle : non précisée dans l'énoncé. À demander aux formateurs.
+- **Date limite de remise** du notebook et du support : non précisée dans l'énoncé (vérifié le 02/12, section 5 « Livrables obligatoires »). Le document AELION « Épreuve orale » prévoit une remise une semaine avant la soutenance, soit le 10/12. **Le 07/12, la formatrice a rappelé par mail une remise au 07/12 à 17 h.** Report au 10/12 demandé, réponse en attente. Soutenance du 17/12 confirmée sur l'espace candidat (ADF_20264088).
 - **Site web** : en **bonus**, hors budget de 35 h, entièrement généré par IA. À lancer seulement une fois les sprints 1 à 3 terminés.
 - **Révision de l'écrit du 02/12** : hors budget ?

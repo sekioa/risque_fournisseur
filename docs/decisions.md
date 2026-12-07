@@ -1,5 +1,78 @@
 # Journal de décisions
 
+## 2026-12-07 — Lot 2 : modèle final, seuils, outils, support
+
+### Outils MLOps de la formation
+- **Demande de l'utilisateur** : utiliser les outils vus en formation.
+- **Choix** : MLflow (suivi de chaque modèle et de chaque essai, modèle final journalisé), Optuna (réglage borné TPE + pruning du challenger HistGradientBoosting), SHAP (explication locale et globale, en plus de la permutation importance), CodeCarbon (émissions de l'entraînement, mode offline, mix France), FastAPI (esquisse d'API testée en mémoire), model card, PSI pour la dérive. Non mis en œuvre faute de temps et cités en perspective : Prefect, Docker, Prometheus et Grafana, DVC.
+- **À savoir justifier** : ce qu'apporte MLflow par rapport à un tableau dans le notebook (traçabilité des runs, paramètres, artefacts, modèle versionné) ; pourquoi Optuna plutôt qu'une grille (exploration guidée, pruning des essais perdants, budget borné).
+
+### Modèle final
+- **Constat** (prototype, à confirmer par l'exécution du notebook) : PR-AUC en CV 5 plis : HistGradientBoosting réglé par Optuna 0,745 ; régression logistique 0,734 ; RandomForest 0,734 ; baseline 0,240, avec des écarts-types de 0,016 à 0,022.
+- **Options** : (a) régression logistique ; (b) HistGradientBoosting.
+- **Choix** : (a). Le HistGradientBoosting reste le challenger, évalué sur le test et tracé dans MLflow.
+- **Justification** : l'écart est inférieur à un écart-type, donc non significatif ; à performance égale, le modèle le plus simple l'emporte (parcimonie) : coefficients lisibles par un acheteur, score monotone, plus robuste à la dérive.
+- **À savoir justifier** : « pourquoi pas le meilleur score ? » → 0,011 de PR-AUC est dans le bruit de la validation croisée, alors que l'explicabilité est une exigence métier (décision humaine, droit de réponse du fournisseur).
+
+### Seuils : deux niveaux
+- **Constat** : avec un FN à 10 FP, le seuil de coût minimal met environ 69 % du panel en alerte (rappel 0,97, précision 0,34), ce qui ne permet plus de prioriser.
+- **Options** : (a) deux niveaux ; (b) coût 10:1 pur ; (c) plafond de capacité seul.
+- **Choix** : (a). Niveau « alerte » (audit, plan de mitigation) : coût 10:1 minimisé sous un plafond de 30 % du panel alerté (hypothèse de capacité d'audit). Niveau « vigilance » (suivi rapproché, sans action lourde) : seuil de coût 10:1 pur. Les deux seuils sont choisis sur les prédictions hors pli, puis figés avant le test.
+- **À savoir justifier** : le plafond de 30 % est une hypothèse de capacité, à fixer avec la direction achats ; il traduit le compromis entre rappel et alertes abusives de l'énoncé. Le ratio 10:1 reste une hypothèse : la sensibilité à 2, 3, 5 et 10 est montrée.
+
+### Constats de l'exécution finale (à savoir défendre)
+- **Le challenger fait mieux sur le test** : PR-AUC de 0,725 contre 0,698 pour la régression logistique retenue (section 9). Le choix a été fait en CV, avant le test, et ne doit pas être révisé après coup (sinon le test devient un jeu de sélection). Arguments : écart train-CV de 0,097 pour le challenger contre 0,009 ; seulement 240 positifs dans le test. Recommandation 5 de la conclusion : réévaluer quand des données historisées seront disponibles.
+- **Auditer tout le panel coûte moins cher** que le seuil d'alerte sous l'hypothèse 10:1 (760 contre 866, section 12) : le ratio 10:1 seul pousse à tout auditer ; c'est la capacité d'audit qui rend le niveau alerte nécessaire. À capacité égale, le modèle (866) fait beaucoup mieux qu'un tirage au hasard (1 921).
+- **Équité** : taux de faux positifs de 0,19 à 0,20 pour les TPE et PME contre 0,13 pour les ETI et GE ; le taux de risque réel est lui aussi plus élevé (0,27 contre 0,20). Biais ou réalité : non tranché, à suivre en production.
+- **Preuve** : notebook exécuté de bout en bout le 07/12 (106 cellules, aucune erreur), runs dans `mlflow.db`, `models/model_card.md`.
+
+### Support
+- **Choix** : PPTX de 10 à 12 slides, généré à partir du notebook exécuté. Règles de l'utilisateur : peu de texte, numéro de page sur chaque slide, compétences concernées indiquées sur chaque slide.
+- **Candidat** : Simon Fuger.
+
+- **Part de l'IA** : constats chiffrés, options et recommandations produits par l'agent ; l'utilisateur a validé les recommandations, demandé l'usage des outils de la formation et fixé les règles du support.
+
+## 2026-12-07 — Lot 1 : fuites, leurres, découpage, modèles
+
+Constats chiffrés de l'agent (AUC univariée de chaque colonne contre `risque_defaut`, après suppression des doublons, 5 000 lignes, 24 % de positifs), repris et exécutés dans le notebook (sections 6 et 7).
+
+### Variables exclues pour fuite ou circularité
+- **Options** : (a) exclure `fournisseur_id`, `mise_en_defaut_effective`, `incident_rupture_constate`, `delai_livraison_moyen_jours` et `commentaire_acheteur` ; (b) idem, mais garder le commentaire encodé par thème.
+- **Choix** : (a).
+- **Justification** : `mise_en_defaut_effective` sépare parfaitement la cible (AUC 1,000) et décrit une défaillance « constatée a posteriori » ; `incident_rupture_constate` est constaté sur « la période suivante » ; le délai est la cible secondaire (§3.2) ; le commentaire est l'avis de l'acheteur, rédigé à la revue où le label est posé : le modèle recopierait l'humain (circularité), et la minimisation RGPD plaide dans le même sens.
+- **À savoir justifier** : la différence entre « corrélé » et « connu avant la décision ». Question probable : « pourquoi vous privez-vous d'une variable aussi prédictive que le commentaire ? » → parce qu'au moment du scoring mensuel, le commentaire n'existe pas encore ou reflète déjà l'avis qu'on cherche à éclairer.
+
+### Variables leurres
+- **Options** : (a) les garder dans un modèle diagnostique, prouver qu'elles n'apportent rien (permutation importance), puis les exclure ; (b) les exclure d'emblée, sur la seule EDA.
+- **Choix** : (a). Variables visées : `couleur_logo`, `jour_referencement`, `code_acheteur`, `region_siege` (48 % de manquants). La date brute est exclue, déjà résumée par l'ancienneté.
+- **Justification** : l'énoncé demande d'identifier les leurres « sans les sur-interpréter » ; une importance nulle mesurée vaut mieux qu'une intuition. `code_acheteur` est exclu aussi pour ne pas noter l'acheteur à la place du fournisseur.
+- **À savoir justifier** : un écart de taux de positifs de quelques points entre modalités peut être du bruit ; c'est la permutation sur un jeu non vu qui tranche.
+
+### Découpage (révise l'entrée du 18/11)
+- **Options** : (a) test de 20 % stratifié, puis validation croisée stratifiée en 5 plis sur les 80 % restants ; (b) 60/20/20 comme décidé le 18/11.
+- **Choix** : (a).
+- **Justification** : C5 demande une validation croisée ; les prédictions hors pli remplacent le lot de validation pour comparer les modèles et choisir le seuil, avec environ 960 positifs au lieu de 240. Le test n'est touché qu'une fois, seuil figé.
+- **À savoir justifier** : pourquoi le seuil est choisi sur les prédictions hors pli et pas sur le test (sinon le test ne mesure plus une performance honnête).
+
+### Modèles, métrique et seuil
+- **Options** : (a) baseline Dummy, régression logistique et HistGradientBoosting ; (b) idem avec en plus une RandomForest.
+- **Choix** : (b), trois familles plus la baseline.
+- **Métrique** : sélection sur la PR-AUC en validation croisée (classe minoritaire à 24 %), ROC-AUC rapportée (exigée par C4).
+- **Seuil** : celui qui minimise le coût 10 × FN + 1 × FP sur les prédictions hors pli (hypothèse de coût de l'entrée « Cadrage métier »).
+- **Cible secondaire** : régression du délai de livraison par HistGradientBoosting sur les mêmes features (MAE, RMSE, R²), jamais utilisée par le modèle principal.
+- **À savoir justifier** : pourquoi une baseline (mesurer ce qu'apporte le modèle par rapport à « ne rien prédire ») ; pourquoi la PR-AUC plutôt que l'accuracy (avec 76 % de négatifs, prédire toujours 0 donne 76 % d'accuracy).
+
+- **Part de l'IA** : constats chiffrés, options et recommandations produits par l'agent ; l'utilisateur a validé les recommandations, sauf pour les modèles, où il a ajouté la RandomForest.
+
+## 2026-12-07 — Passage en mode sprint avec l'agent
+
+- **Contexte** : rappel de la formatrice, remise des livrables le 07/12 à 17 h alors que le notebook n'est qu'un squelette. Report au 10/12 demandé, réponse en attente.
+- **Options** : (a) garder le mode « questionner d'abord » ; (b) laisser l'agent analyser, proposer et produire, avec validation des décisions structurantes par l'utilisateur.
+- **Choix** : (b).
+- **Justification** : tenir l'échéance avec un notebook complet et exécutable plutôt qu'à moitié fini.
+- **Conséquence** : à partir de cette date, une part plus importante du travail est produite par l'agent. Chaque décision structurante reste validée par l'utilisateur et tracée ici, avec ce qu'il doit savoir justifier.
+- **Part de l'IA** : décision prise par l'utilisateur ; nouvelles règles rédigées par l'agent dans `AGENTS.md`.
+
 ## 2026-11-17 — Architecture du projet
 
 - **Contexte** : rendre la structure plus propre qu'indusense, où les modules sont regroupés par fonctionnalité et où les scripts et documents s'accumulent à la racine.
@@ -81,9 +154,11 @@
 
 - **Contexte** : pas de client réel. Ce que l'énoncé précise est cité, le reste est posé en hypothèse explicite.
 - **Utilisateurs** : la direction achats (énoncé §1). Hypothèse : les acheteurs aussi, puisque la colonne `code_acheteur` rattache chaque fournisseur à un acheteur.
-- **Moment et rythme** : scoring périodique, à la revue de panel (énoncé §1, et lignes C6 et C7 du §4). Hypothèse initiale : trimestriel. **Révisée** : une revue tous les 12 mois. À confirmer par l'analyse de la temporalité des données pendant l'EDA.
+- **Moment et rythme** : scoring périodique, à la revue de panel (énoncé §1, et lignes C6 et C7 du §4). Hypothèse initiale : trimestriel. **Révisée** : une revue tous les 12 mois. À confirmer par l'analyse de la temporalité des données pendant l'EDA. **Constat de l'utilisateur (02/12)** : aucune observation de l'analyse brute (section 7) ne permet de confirmer le rythme d'audit ; il reste une hypothèse. Question ouverte soulevée par l'utilisateur : quel intérêt d'une solution de ML en l'état ?
+  - **Fréquence de scoring (02/12, en cours)** : options envisagées par l'utilisateur : annuel, trimestriel ou mensuel, à la demande. « À la demande » est **écarté** parce que l'énoncé (§4, C7) impose un « scoring batch périodique ». Selon l'utilisateur, la fréquence de scoring est indépendante de l'horizon : le score est calculé sur la donnée disponible à date. Argument pour une fréquence plus courte qu'annuelle : avec un score annuel, un fournisseur peut faire défaut avant que le score suivant ne soit calculé. Fréquence non tranchée. **Proposition de l'agent (niveau 3, demandée par l'utilisateur)** : scoring batch **mensuel**, alerte seulement au franchissement du seuil, audit décidé par un humain. Non vérifié : la fréquence réelle de mise à jour des sources. **Retenu par l'utilisateur** (02/12, reporté dans la section 2 du notebook).
+  - **Part de l'IA** : niveaux 0 et 1 (questions ; l'agent a rappelé la ligne C7 de l'énoncé et cité les sources sur la temporalité, à la demande de l'utilisateur).
 - **Décision alimentée par le score** : prioriser la surveillance et la mitigation (énoncé §1). L'outil classe les fournisseurs, l'humain choisit l'action. Le déréférencement reste une décision humaine.
-- **Cible** : `risque_defaut = 1` signifie que le fournisseur est **en risque** de défaut ou de rupture, pas qu'une rupture a eu lieu (dictionnaire §2.1). L'énoncé ne donne pas d'horizon. Hypothèse provisoire : 12 mois, jusqu'à la revue suivante, ce qui aligne l'horizon sur le rythme de revue. Conséquence : une prédiction ne se vérifie qu'à la revue suivante, soit 12 mois plus tard.
+- **Cible** : `risque_defaut = 1` signifie que le fournisseur est **en risque** de défaut ou de rupture, pas qu'une rupture a eu lieu (dictionnaire §2.1). L'énoncé ne donne pas d'horizon. Hypothèse provisoire : 12 mois, jusqu'à la revue suivante, ce qui aligne l'horizon sur le rythme de revue. Conséquence : une prédiction ne se vérifie qu'à la revue suivante, soit 12 mois plus tard. **Remis en cause par l'utilisateur (02/12)** : l'horizon de 12 mois repose sur un rythme d'audit inconnu. Hypothèse sur l'origine du label : attribué par l'acheteur lors d'un audit, sur des critères inconnus.
 - **Coût des erreurs** :
   - FN (fournisseur à risque non signalé) : rupture d'approvisionnement.
   - FP (fournisseur sain signalé) : alertes abusives et déréférencements injustifiés (énoncé, lignes C4 et C5).
