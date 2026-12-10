@@ -23,31 +23,35 @@ docs/            journal de décisions, planning, analyse AI Act
 
 Règle de dépendance : `interfaces -> application -> domain` ; `infrastructure` implémente les ports du `domain`. Le test `tests/test_architecture.py` vérifie que le domaine n'importe aucune couche externe.
 
-## Commandes
+## Livrables remis au jury
 
-```bash
-uv sync
+Le ZIP de remise contient uniquement :
+
+- [Notebook exécuté](notebooks/risque_fournisseur.ipynb), avec ses résultats et le journal de bord.
+- [Support de soutenance V2](livrables/support_soutenance_risque_fournisseur_v2.pptx).
+
+## Réexécuter le notebook
+
+Le notebook est consultable tel quel. Pour le réexécuter, récupérer [la révision de référence du code et des données](https://github.com/sekioa/risque_fournisseur/tree/dd290267cf76a4e34f8657132c161ea608273274) sur GitHub (ou télécharger son ZIP depuis le menu **Code**), puis ouvrir un terminal à la racine du dossier extrait. Le dépôt fournit le code (`src/`), les données (`datas/`) et le fichier de verrouillage des dépendances (`uv.lock`). Il n’est pas nécessaire de joindre ces fichiers au ZIP de remise.
+
+Prérequis : [uv](https://docs.astral.sh/uv/getting-started/installation/) et Python 3.13 (version indiquée dans `.python-version`). Exécuter depuis la racine du dépôt. La commande `--inplace` met à jour les résultats de la **copie du notebook dans le dépôt**, pas ceux du fichier remis.
+
+Sous Windows (PowerShell) :
+
+```powershell
+uv sync --locked
+$env:PYTHONUTF8 = '1'
+uv run jupyter execute notebooks/risque_fournisseur.ipynb --inplace
 ```
 
-```bash
-uv run pytest
-```
-
-Exécuter un notebook en place : sous Windows, forcer le mode UTF-8 de Python. Sinon, `jupyter execute --inplace` relit le fichier en cp1252 et corrompt les accents (« donnÃ©es »).
+Sous macOS ou Linux :
 
 ```bash
+uv sync --locked
 PYTHONUTF8=1 uv run jupyter execute notebooks/risque_fournisseur.ipynb --inplace
 ```
 
-```powershell
-$env:PYTHONUTF8=1; uv run jupyter execute notebooks/risque_fournisseur.ipynb --inplace
-```
+## Vérifications et suivi
 
-## Livrables (remise)
-
-- `notebooks/risque_fournisseur.ipynb` : notebook certifiant exécuté (sections 0 à 15).
-- `livrables/support_soutenance_risque_fournisseur.pptx` : support de soutenance ; chaque chiffre renvoie à une cellule `In [n]` du notebook.
-- `models/` : modèle sérialisé avec ses seuils (`modele_risque_fournisseur.joblib`), métadonnées et model card.
-- `datas/` : jeux de données utilisés.
-
-Suivi des expériences : `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`.
+- Tests : `uv run pytest`.
+- Suivi des expériences : `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`.
