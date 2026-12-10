@@ -3,9 +3,9 @@
 ## 2026-12-09 — Support v2 : retours du point avec Loïc
 
 - **Contexte** : révision du support avant dépôt (30 min de présentation, cible 27–28 min). Notebook et résultats inchangés.
-- **Changements** : slide 6 ajoutée (nettoyage avant/après, dimensions vérifiées, fuite expliquée par une ligne du temps) ; visuel SHAP remplacé par la permutation importance (In [35]), SHAP en annexe A1 ; ruptures présentées comme une concordance rétrospective et non comme des ruptures prédites ; perspective d'historisation ajoutée en slide 13 ; notes orateur sur toutes les slides. Copie : `livrables/support_soutenance_risque_fournisseur_v2.pptx`.
+- **Changements** : slide 6 ajoutée (nettoyage avant/après, dimensions vérifiées, fuite expliquée par une ligne du temps) ; explicabilité ramenée à un seul graphique, l'importance SHAP en barres (In [36]), le vocabulaire du TP B7 (révisé le 10/12 : la permutation importance, d'abord retenue, n'a pas été pratiquée en formation), waterfall en annexe A1 ; ruptures présentées comme une concordance rétrospective et non comme des ruptures prédites ; perspective d'historisation ajoutée en slide 13 ; notes orateur sur toutes les slides. Copie : `livrables/support_soutenance_risque_fournisseur_v2.pptx`.
 - **Constat à savoir défendre** : `risque_defaut = 1` exactement quand `mise_en_defaut_effective > 0` (In [10]) ; l'hypothèse « avis de l'acheteur » n'est donc pas confirmée par les données.
-- **Fiche de révision** : `docs/revisions/fiche_revision_soutenance.md`, demandée explicitement par l'utilisateur (déroge à la règle « aucune fiche » d'`AGENTS.md`), hors ZIP jury.
+- **Fiche de révision** : personnelle, demandée explicitement par l'utilisateur (déroge à la règle « aucune fiche » d'`AGENTS.md`), conservée hors dépôt et hors ZIP jury.
 - **Part de l'IA** : retours fournis par l'utilisateur (point avec Loïc) ; vérification des chiffres, slides, notes et fiche produites par l'agent ; à relire et valider par l'utilisateur.
 
 ## 2026-12-07 — Lot 2 : modèle final, seuils, outils, support
