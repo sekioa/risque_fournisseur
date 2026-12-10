@@ -19,3 +19,6 @@ mlruns/
 
 # Archive de remise : régénérée à partir des fichiers suivis
 livrables/*.zip
+
+# Fiches de révision personnelles : jamais publiées sur le dépôt public
+docs/revisions/
